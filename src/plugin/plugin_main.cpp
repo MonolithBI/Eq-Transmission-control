@@ -16,6 +16,7 @@
 #include "plugin/gearbox_hook.hpp"
 #include "plugin/host_log.hpp"
 #include "plugin/hud.hpp"
+#include "plugin/input_keyboard.hpp"
 #include "plugin/input_sdl3.hpp"
 #include "plugin/plugin_state.hpp"
 #include "plugin/vehicle_probe.hpp"
@@ -79,6 +80,16 @@ void load_config() {
             g_config.start_manual ? "manual" : "auto", g_config.hud,
             static_cast<int>(speed_unit_name(g_config.speed_unit).size()), speed_unit_name(g_config.speed_unit).data(),
             g_config.log);
+    if (g_config.input == InputMode::Keyboard) {
+        auto key_or_off = [](std::uint8_t k) { return k ? key_name(k) : std::string("off"); };
+        MT_INFO("settings: input=keyboard (the pad's up/down/clutch/gauge_toggle above are unused) key_up=%s "
+                "key_down=%s key_clutch=%s key_toggle=%s key_gauge=%s",
+                key_name(g_config.keys.up).c_str(), key_name(g_config.keys.down).c_str(),
+                key_or_off(g_config.keys.clutch).c_str(), key_or_off(g_config.keys.toggle).c_str(),
+                key_or_off(g_config.keys.gauge).c_str());
+    } else {
+        MT_INFO("settings: input=gamepad");
+    }
 }
 
 // Compares game memory without faulting if it isn't readable.
@@ -134,6 +145,7 @@ bool check_target_image() {
     plugin::vehicle_probe_install(g_host);
     plugin::hud_install(g_host, overlay_draw, ini_path());
     plugin::game_prompt_install(g_host);
+    if (g_config.input == InputMode::Keyboard) plugin::keyboard_install(g_host);
     g_input_settled = false;  // the input path next, from try_inputs()
     return true;
 }
@@ -150,11 +162,14 @@ void try_inputs() {
             SharedState& s = plugin::shared();
             s.manual.store(g_config.start_manual, std::memory_order_relaxed);
             s.input_ready.store(true, std::memory_order_release);
-            MT_INFO("input: %s; starting in %s (press %.*s + %.*s together to switch)", in->name(),
-                    g_config.start_manual ? "MANUAL" : "automatic",
-                    static_cast<int>(button_name(g_config.shift_up).size()), button_name(g_config.shift_up).data(),
-                    static_cast<int>(button_name(g_config.shift_down).size()),
-                    button_name(g_config.shift_down).data());
+            const std::string how =
+                g_config.input == InputMode::Keyboard
+                    ? (g_config.keys.toggle ? "press the " + key_name(g_config.keys.toggle) + " key" : "no switch key")
+                    : "press " + std::string(button_name(g_config.shift_up)) + " + " +
+                          std::string(button_name(g_config.shift_down)) + " together";
+            MT_INFO("input: %s%s; starting in %s (%s to switch)", in->name(),
+                    g_config.input == InputMode::Keyboard ? " + keyboard" : "",
+                    g_config.start_manual ? "MANUAL" : "automatic", how.c_str());
             return;
         }
         case plugin::InstallResult::NotYet:
@@ -213,6 +228,7 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host) {
     if (vise_handle_valid(g_wait_tick)) host->unregister_tick(host->ctx, g_wait_tick);
     if (g_input != nullptr) g_input->uninstall();
     mt::plugin::shared().input_ready.store(false, std::memory_order_relaxed);
+    mt::plugin::keyboard_shutdown(host);
     mt::plugin::game_prompt_shutdown(host);
     mt::plugin::hud_shutdown(host);
     mt::plugin::vehicle_probe_shutdown(host);

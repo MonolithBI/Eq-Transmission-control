@@ -78,6 +78,7 @@ add_library(mt_core STATIC
     src/core/game_text.cpp
     src/core/gear_logic.cpp
     src/core/hud.cpp
+    src/core/keyboard.cpp
     src/core/pad.cpp
     src/core/player_detect.cpp
     src/core/shift_input.cpp)
@@ -92,6 +93,7 @@ if(WIN32)
         src/plugin/game_prompt.cpp
         src/plugin/gearbox_hook.cpp
         src/plugin/hud.cpp
+        src/plugin/input_keyboard.cpp
         src/plugin/input_sdl3.cpp
         src/plugin/plugin_state.cpp
         src/plugin/vehicle_probe.cpp)
@@ -131,6 +133,7 @@ if(MT_BUILD_TESTS)
         tests/test_game_text.cpp
         tests/test_gear_logic.cpp
         tests/test_hud.cpp
+        tests/test_keyboard.cpp
         tests/test_pad.cpp
         tests/test_player_detect.cpp
         tests/test_shared_state.cpp

@@ -1,3 +1,5 @@
+![Eq's Transmission Control Mod: the rev counter gauge beside the minimap, in a Pfister Comet S2](media/banner.jpg)
+
 # Manual Transmission (VISE plugin)
 
 A drop-in manual gearbox for GTA VI (Xbox Series build **1.0.2.1**) on PC runners, played with a controller, with a
@@ -16,6 +18,18 @@ so now it's one `.asi` file you drop into **VISE**'s `plugins` folder, with no r
 
 Same as the Manual-6 mod, this one 'hijacks' the native gearing system of the game and gives you control over it.
 
+By default the controls are **PC keys** (`input = keyboard`), meant to be put on spare buttons of your
+controller (Steam Input, back paddles), so every controller button keeps its normal job:
+
+| Key (in a car) | Does |
+|---|---|
+| **=** | Switch manual ⇄ automatic |
+| **[** / **]** | Shift up / down (manual) |
+| **- (hold)** | Clutch (manual) |
+| **0** | Hide or show the gauge |
+
+With `input = gamepad` they are on the controller instead:
+
 | Button (controller, in a car) | Does |
 |---|---|
 | **X + B together** | Switch manual ⇄ automatic |
@@ -25,7 +39,7 @@ Same as the Manual-6 mod, this one 'hijacks' the native gearing system of the ga
 | **Hold DPAD DOWN** | Every button is the game's again (the game's map and camera view) |
 | **Hold DPAD DOWN, press B** | Hide or show the gauge; a "CAR GAUGE" row shows in that view |
 
-Every button can be changed in the ini. I did my best to get hot reloading to work, as a result you should be able
+Every key and button can be changed in the ini. I did my best to get hot reloading to work, as a result you should be able
 to make changes to the .ini file while the game is running, and VICE should pick them up basically instantly. 
 Somewhere in the future i'd like to move this to a nicer options menu, similar to the new LarpCity settings menu. 
 

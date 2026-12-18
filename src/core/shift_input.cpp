@@ -67,7 +67,7 @@ ShiftOutput ShiftInput::update(std::uint32_t buttons, std::uint64_t now, const S
     hands_off_was_down_ = hands_off;
     const bool view_open = hands_off && now - hands_off_since_ >= kViewOpenMs;
     const bool gauge_down = keys_.gauge != 0 && (buttons & keys_.gauge) != 0;
-    out.gauge_prompt = keys_.gauge != 0 && view_open && ctx.in_car && ctx.gauge;
+    out.gauge_prompt = (keys_.gauge != 0 || keys_.gauge_elsewhere) && view_open && ctx.in_car && ctx.gauge;
     if (gauge_ours_) {
         gauge_ours_ = gauge_down;
     } else if (gauge_down && !gauge_was_down_ && out.gauge_prompt) {

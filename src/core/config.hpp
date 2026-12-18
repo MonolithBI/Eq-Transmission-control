@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "core/game_facts.hpp"
+#include "core/keyboard.hpp"
 #include "core/pad.hpp"
 
 namespace mt {
@@ -23,6 +24,9 @@ inline std::string_view speed_unit_name(SpeedUnit u) { return u == SpeedUnit::Mp
 struct Config {
     bool enabled = true;                    // VICTORY_MANUAL=0 → enabled = false
     bool start_manual = false;              // VICTORY_MANUAL=1
+    InputMode input = InputMode::Keyboard;  // where the shift controls are (not in Manual-6)
+    KeyBindings keys;                       // input = keyboard: [ up, ] down, - clutch, = manual/auto
+    // input = gamepad: shift_up, shift_down, clutch (hands_off and gauge_toggle work in both modes)
     std::uint32_t shift_up = button::kX;    // VICTORY_MANUAL_KEYS=up,down (Manual-6: B up, X down)
     std::uint32_t shift_down = button::kB;
     std::uint32_t clutch = button::kLB;     // VICTORY_MANUAL_CLUTCH; 0 = off

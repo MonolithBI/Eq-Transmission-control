@@ -29,6 +29,7 @@ bool g_hooked = false;
 // Set before the hooks are enabled, constant after.
 std::uint32_t g_watched = 0;  // shift up | shift down | clutch | hands-off | gauge toggle
 ShiftInput g_shift{ShiftKeys{}};
+bool g_pad_shifts = false;  // input = gamepad: the pad shifts and has the clutch
 
 // One pad is the player's: the first one read, until it goes quiet for a second
 // (unplugged). Other pads pass through untouched.
@@ -75,7 +76,7 @@ bool button_detour(void* gamepad, int sdl_button) {
         if (o.gauge_toggled) s.gauge_on.store(!s.gauge_on.load(std::memory_order_relaxed), std::memory_order_relaxed);
         s.gauge_prompt.store(o.gauge_prompt, std::memory_order_relaxed);
         if (o.shift != 0) s.pending.fetch_add(o.shift, std::memory_order_relaxed);
-        s.clutch.store(o.clutch, std::memory_order_relaxed);
+        if (g_pad_shifts) s.clutch.store(o.clutch, std::memory_order_relaxed);
         out = o.buttons;
         g_out.store(out, std::memory_order_relaxed);
         g_busy.clear(std::memory_order_release);
@@ -87,7 +88,9 @@ bool button_detour(void* gamepad, int sdl_button) {
 
 std::int16_t axis_detour(void* gamepad, int axis) {
     const std::int16_t v = g_axis_original(gamepad, axis);
-    if (axis == kSdlAxisRightTrigger && gamepad == g_pad.load(std::memory_order_relaxed))
+    // Claims the pad too: with input = keyboard and no pad button watched, this is
+    // the only way the player's pad is found (and the trigger finds their car).
+    if (axis == kSdlAxisRightTrigger && is_player_pad(gamepad, now_ms()))
         shared().rt.store(v > 0 ? static_cast<float>(v) / 32767.0f : 0.0f);
     return v;
 }
@@ -105,9 +108,18 @@ InstallResult Sdl3InputSource::install() {
         return InstallResult::Failed;
     }
 
+    // input = keyboard: the keys shift and show/hide the gauge (input_keyboard);
+    // every pad button is the game's. Hands-off is only watched so the game's
+    // hold-DOWN view still shows the gauge prompt (its glyph is the pad's
+    // gauge_toggle button, not the key: known, see docs/open-questions.md).
     const Config& c = config();
-    g_shift = ShiftInput(ShiftKeys{c.shift_up, c.shift_down, c.clutch, c.hands_off, c.gauge_toggle});
-    g_watched = c.shift_up | c.shift_down | c.clutch | c.hands_off | c.gauge_toggle;
+    g_pad_shifts = c.input == InputMode::Gamepad;
+    const std::uint32_t up = g_pad_shifts ? c.shift_up : 0, down = g_pad_shifts ? c.shift_down : 0;
+    const std::uint32_t clutch = g_pad_shifts ? c.clutch : 0;
+    const std::uint32_t gauge = g_pad_shifts ? c.gauge_toggle : 0;
+    const bool gauge_elsewhere = !g_pad_shifts && c.keys.gauge != 0;
+    g_shift = ShiftInput(ShiftKeys{up, down, clutch, c.hands_off, gauge, gauge_elsewhere});
+    g_watched = up | down | clutch | c.hands_off | gauge;
 
     MH_STATUS st = MH_Initialize();
     if (st != MH_OK && st != MH_ERROR_ALREADY_INITIALIZED) {

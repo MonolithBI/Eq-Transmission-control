@@ -246,3 +246,15 @@ TEST_CASE("no gauge button job on foot, without a gauge, or without hands-off") 
     CHECK_FALSE(o.gauge_toggled);
     CHECK(o.buttons == 0u);
 }
+
+TEST_CASE("input = keyboard: the view shows the prompt, and every pad button stays the game's") {
+    ShiftInput s(ShiftKeys{0, 0, 0, kDown, 0, true});
+    CHECK(s.update(kDown | kX, 0, kInCarGauge).buttons == (kDown | kX));
+    auto o = s.update(kDown, kOpen, kInCarGauge);
+    CHECK(o.gauge_prompt);
+    o = s.update(kDown | kB, kOpen + 20, kInCarGauge);
+    CHECK_FALSE(o.gauge_toggled);
+    CHECK(o.buttons == (kDown | kB));
+    CHECK(s.update(kLB | kB | kX, kOpen + 40, kInCarGauge).buttons == (kLB | kB | kX));
+    CHECK_FALSE(s.update(kDown, 5000 + kOpen, ShiftContext{true, false, true, true}).gauge_prompt);  // on foot
+}

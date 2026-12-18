@@ -34,6 +34,8 @@ struct ShiftKeys {
     std::uint32_t clutch = 0;  // 0 = no clutch button
     std::uint32_t hands_off = 0;  // while held, every button is the game's (0 = none)
     std::uint32_t gauge = 0;      // with hands-off held, in a car: show/hide the gauge (0 = none)
+    bool gauge_elsewhere = false; // a key shows/hides the gauge (input = keyboard): the view still shows
+                                  // the prompt, but no pad button is taken for it
 };
 
 struct ShiftContext {

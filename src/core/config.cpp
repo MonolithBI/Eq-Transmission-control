@@ -72,7 +72,24 @@ ConfigResult parse_config(std::string_view text) {
             else bad();
         };
 
+        auto set_key = [&](std::uint8_t& field, bool allow_off) {
+            if (allow_off && lower(value) == "off") field = 0;
+            else if (auto k = parse_key(value)) field = *k;
+            else bad();
+        };
+
         if (key == "enabled") set_bool(r.config.enabled);
+        else if (key == "input") {
+            const auto v = lower(value);
+            if (v == "keyboard") r.config.input = InputMode::Keyboard;
+            else if (v == "gamepad") r.config.input = InputMode::Gamepad;
+            else bad();
+        }
+        else if (key == "key_up") set_key(r.config.keys.up, false);
+        else if (key == "key_down") set_key(r.config.keys.down, false);
+        else if (key == "key_clutch") set_key(r.config.keys.clutch, true);
+        else if (key == "key_toggle") set_key(r.config.keys.toggle, true);
+        else if (key == "key_gauge") set_key(r.config.keys.gauge, true);
         else if (key == "start_manual") set_bool(r.config.start_manual);
         else if (key == "shift_up") set_button(r.config.shift_up, false);
         else if (key == "shift_down") set_button(r.config.shift_down, false);
@@ -111,6 +128,17 @@ ConfigResult parse_config(std::string_view text) {
         r.warnings.push_back("shift_up and shift_down are the same button; using X up and B down");
         r.config.shift_up = button::kX;
         r.config.shift_down = button::kB;
+    }
+    {
+        const auto& k = r.config.keys;
+        const std::uint8_t all[] = {k.up, k.down, k.clutch, k.toggle, k.gauge};
+        bool clash = false;
+        for (std::size_t i = 0; i < std::size(all); ++i)
+            for (std::size_t j = i + 1; j < std::size(all); ++j) clash |= all[i] != 0 && all[i] == all[j];
+        if (clash) {
+            r.warnings.push_back("key_up, key_down, key_clutch, key_toggle and key_gauge share a key; using [ ] - = 0");
+            r.config.keys = KeyBindings{};
+        }
     }
     const auto& c = r.config;
     if (c.hands_off != 0 && (c.hands_off == c.shift_up || c.hands_off == c.shift_down || c.hands_off == c.clutch)) {
