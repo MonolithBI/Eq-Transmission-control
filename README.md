@@ -4,17 +4,17 @@ A drop-in manual gearbox for GTA VI (Xbox Series build **1.0.2.1**) on PC runner
 rev counter on screen.
 
 This is a port of **[Manual-6](https://github.com/jackonick/Manual-6) by jackonick**: the same idea, behaviour and
-game research, rebuilt as a standalone plugin. Manual-6 is a *source mod* compiled into a VIctory-family runner; this
-is one `.asi` file you drop into **VISE**'s `plugins` folder, with no runner rebuild.
+game research, rebuilt as a standalone plugin. Manual-6 is a *source mod* compiled into a VIctory-family runner; 
+
+this is my attempt of both rewriting it so it works with Vodka, and turn it into just a drag & drop install. 
+so now it's one `.asi` file you drop into **VISE**'s `plugins` folder, with no runner rebuild.
 
 > **Status: early.** Tested on VODKA only, so far. LarpCity and CNF-Larp use the same input path and should work,
 > but haven't been tried yet.
 
 ## What it does
 
-It doesn't replace the game's gearbox, it *drives* it: the plugin tells the game's own gearbox which gear to hold,
-and the game's own clutch, shift timing, torque cut and rev limiter do the rest. Only the player's car is affected;
-traffic and on-foot controls are untouched.
+Same as the Manual-6 mod, this one 'hijacks' the native gearing system of the game and gives you control over it.
 
 | Button (controller, in a car) | Does |
 |---|---|
@@ -25,24 +25,28 @@ traffic and on-foot controls are untouched.
 | **Hold DPAD DOWN** | Every button is the game's again (the game's map and camera view) |
 | **Hold DPAD DOWN, press B** | Hide or show the gauge; a "CAR GAUGE" row shows in that view |
 
-A downshift that would over-rev the engine is refused. Every button can be changed in the ini.
+Every button can be changed in the ini. I did my best to get hot reloading to work, as a result you should be able
+to make changes to the .ini file while the game is running, and VICE should pick them up basically instantly. 
+Somewhere in the future i'd like to move this to a nicer options menu, similar to the new LarpCity settings menu. 
 
-**The gauge:** a rev counter beside the minimap with the gear (green in manual, yellow with the clutch in, white in
-automatic) and the road speed. It shows only while you drive, and hides in menus, on loading screens and when the
-screen fades out. Size and place are set in the ini; saving the ini with the game running moves it at once.
+**The gauge itself:** a rev counter beside the minimap with gear and road speed in kmh (can switch to mph in config) 
+green gear number in manual, yellow with the clutch pressed inin, white in automatic mode. 
+It should show only while you drive, and you can toggle it. 
 
 ## Requirements
 
 - A runner VISE supports, such as **VODKA**, **LarpCity** or **CNF-Larp**
   ([VISE's list](https://github.com/letilav0/VISE#install-30-seconds)).
 - **[VISE](https://github.com/letilav0/VISE/releases/latest)**, the latest release, installed beside the runner exe.
-  This plugin follows VISE's newest version; older ones aren't supported.
+  This plugin follows VISE's newest version; older ones aren't supported. (as far as i am aware off, i didn't bother testing
+  and tbh, since currently most runners and VISE are getting almost daily updates, just update your stuff dude.) 
 - Game build 1.0.2.1. On any other build the plugin logs a warning and does nothing.
 - For the gauge: `enable_overlay = true` in `vise.ini`. Without it the gearbox works and there is no gauge.
 
 > **Known issue: VISE's overlay with the Steam overlay.** With both on, the game can hang on the loading screen
 > (VISE's and Steam's `Present` hooks call each other). Until VISE has a fix, turn the Steam overlay off for the game,
 > or leave `enable_overlay = false` and play without the gauge.
+> (i fixed this bug in VISE myself, and will offer a PR to VISE soon after i clean that up...)
 
 ## Install
 
