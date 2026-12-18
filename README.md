@@ -2,6 +2,9 @@
 
 # Manual Transmission (VISE plugin)
 
+**[⬇ Download the latest release](https://github.com/MonolithBI/Eq-Transmission-control/releases/latest)**
+(`ManualTransmission.asi` + `ManualTransmission.ini`; see [Install](#install))
+
 A drop-in manual gearbox for GTA VI (Xbox Series build **1.0.2.1**) on PC runners, played with a controller, with a
 rev counter on screen.
 
@@ -64,8 +67,13 @@ It should show only while you drive, and you can toggle it.
 
 ## Install
 
-Copy `ManualTransmission.asi` and `ManualTransmission.ini` into VISE's `plugins\` folder, next to your runner
-(for VODKA: the folder holding `vodka.exe`). On VODKA you can turn it on and off in **Mods → VISE**.
+1. Download `ManualTransmission.asi` and `ManualTransmission.ini` from the
+   [latest release](https://github.com/MonolithBI/Eq-Transmission-control/releases/latest).
+2. Drag both files into VISE's `plugins\` folder, next to your runner (for VODKA: the folder holding `vodka.exe`).
+3. Open `ManualTransmission.ini` and set any options you want (keys, buttons, kmh/mph, ...). Each one is explained there.
+4. Start the game, get in a car and press **=** (or **X + B** with `input = gamepad`) to switch to manual.
+
+On VODKA you can turn the plugin on and off in **Mods → VISE**.
 
 Settings are in `ManualTransmission.ini`; each one is explained there. With `log = true` the plugin writes the
 player's gearbox to `vise.log` twice a second, which helps with bug reports.
