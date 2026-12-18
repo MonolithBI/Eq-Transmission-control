@@ -96,3 +96,4 @@ at configure time.
 
 GPL-3.0-or-later, the same as Manual-6, whose design, game research and SPEC this project is based on.
 See [CREDITS.md](CREDITS.md). No game files or game code are included.
+portwatch-verify-9s0wttzjfg9k
